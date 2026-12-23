@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Posko Naru — Rekap EBIS & NOP</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Library SheetJS untuk baca file .xls / .xlsx langsung di browser -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="brand">
+                <div class="logo-dot"></div>
+                <div>
+                    <h1>Posko Naru — EBIS Monitor</h1>
+                    <p class="subtitle">Rekap gangguan layanan EBIS (REG-4 & REG-5) otomatis per #NOP</p>
+                </div>
+            </div>
+            <div class="db-status" id="dbStatus">⏳ Memuat database Workzone & NOP...</div>
+        </header>
+
+        <!-- UPLOAD CARD -->
+        <section class="upload-card">
+            <label for="fileInput" class="upload-zone" id="dropZone">
+                <div class="upload-icon">📂</div>
+                <div class="upload-text">
+                    <strong>Klik untuk upload REPORT_TIKET_GANGGUAN</strong>
+                    <span id="fileName">Mendukung format .xls, .xlsx, dan .csv</span>
+                </div>
+                <input type="file" id="fileInput" accept=".xls,.xlsx,.csv" hidden>
+            </label>
+        </section>
+
+        <!-- SUMMARY CARDS (WARNA-WARNI MINIMALIS) -->
+        <section class="stats-grid" id="statsGrid">
+            <div class="stat-card c-blue">
+                <span class="stat-label">Total Tiket (R4 & R5)</span>
+                <strong class="stat-value" id="statTotal">0</strong>
+            </div>
+            <div class="stat-card c-purple">
+                <span class="stat-label">Jatim (REG-5)</span>
+                <strong class="stat-value" id="statJatim">0</strong>
+            </div>
+            <div class="stat-card c-teal">
+                <span class="stat-label">Jateng-DIY (REG-4)</span>
+                <strong class="stat-value" id="statJateng">0</strong>
+            </div>
+            <div class="stat-card c-orange">
+                <span class="stat-label">Balnus (REG-5)</span>
+                <strong class="stat-value" id="statBalnus">0</strong>
+            </div>
+        </section>
+
+        <!-- REKAP MATRIKS -->
+        <section class="panel">
+            <div class="panel-header">
+                <h2>📊 Rekap Status Posko</h2>
+                <button class="btn btn-primary" id="btnCopyMatrix" disabled>📋 Copy Rekap</button>
+            </div>
+            <pre class="matrix-box" id="matrixOutput">[Open | In Progress | Pending | Technical Closed]
+1. Jatim : [ 0 | 0 | 0 | 0 ]
+2. Jateng-DIY : [ 0 | 0 | 0 | 0 ]
+3. Balnus : [ 0 | 0 | 0 | 0 ]
+Total : [ 0 | 0 | 0 | 0 ]</pre>
+        </section>
+
+        <!-- FILTER REGIONAL & SEARCH -->
+        <section class="toolbar">
+            <div class="tabs" id="regionTabs">
+                <button class="tab active" data-region="ALL">Semua</button>
+                <button class="tab" data-region="JATIM">Jatim</button>
+                <button class="tab" data-region="JATENG">Jateng-DIY</button>
+                <button class="tab" data-region="BALNUS">Balnus</button>
+            </div>
+            <div class="toolbar-actions">
+                <input type="text" id="searchInput" class="search-input" placeholder="Cari INC / NOP / Workzone...">
+                <button class="btn btn-success" id="btnCopyTickets" disabled>📋 Copy List #NOP</button>
+            </div>
+        </section>
+
+        <!-- DAFTAR TIKET PER #NOP -->
+        <main id="ticketContainer" class="ticket-container">
+            <div class="empty-state">
+                Silakan upload file <b>REPORT_TIKET_GANGGUAN</b> di atas untuk menampilkan data.
+            </div>
+        </main>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <script src="app.js"></script>
+</body>
+</html>
