@@ -140,9 +140,9 @@ function processRows(rows) {
         const workzone = getCol(row, ["WORKZONE", "WZ", "STO"]).toUpperCase();
         const incident = getCol(row, ["INCIDENT", "NO TIKET", "TICKET", "TROUBLE NO"]) || "-";
         const summary = getCol(row, ["SUMMARY", "DESKRIPSI", "HEADLINE", "ISSUE"]) || "-";
-        const update = getCol(row, ["WORKLOG SUMMARY", "UPDATE", "LAST WORKLOG", "RFO"]) || "-";
+        const update = getCol(row, ["LAST_UPDATED_WORK_LOG", "LAST UPDATED WORK LOG", "WORKLOG SUMMARY", "UPDATE", "LAST WORKLOG", "RFO"]) || "-";
         const statusRaw = getCol(row, ["STATUS", "TICKET STATUS"]) || "OPEN";
-        const ttr = getCol(row, ["TTR END TO END", "TTR", "DURASI"]);
+        const ttr = getCol(row, ["TTR_CUSTOMER", "TTR CUSTOMER", "TTR END TO END", "TTR", "DURASI"]);
 
         // Tentukan kelompok area (JATIM, JATENG-DIY, BALNUS)
         let area = "";
@@ -167,7 +167,7 @@ function processRows(rows) {
             area,
             statusRaw,
             bucket: mapStatusBucket(statusRaw),
-            durasi: formatDurasi(ttr)
+            durasi: formatDurasiCustomer(ttr)
         });
     });
 
@@ -180,17 +180,36 @@ function processRows(rows) {
     showToast(`✅ Berhasil memuat ${result.length} tiket (REG-4 & REG-5)`);
 }
 
-function formatDurasi(ttr) {
-    if (!ttr || ttr === "00:00:00") return "-";
-    const parts = ttr.split(":");
-    if (parts.length === 3) {
-        const jam = parseInt(parts[0], 10);
-        const menit = parseInt(parts[1], 10);
+function formatDurasiCustomer(ttr) {
+    if (ttr === null || ttr === undefined) return "-";
+    const raw = String(ttr).trim();
+    if (!raw || raw === "-" || raw === "0" || raw === "0.0" || raw === "00:00:00") return "-";
+
+    // Format HH:MM:SS (jaga-jaga jika ada data lama)
+    if (raw.includes(":")) {
+        const parts = raw.split(":");
+        const jam = parseInt(parts[0], 10) || 0;
+        const menit = parseInt(parts[1], 10) || 0;
         if (jam > 0 && menit > 0) return `${jam} Jam ${menit} Menit`;
         if (jam > 0) return `${jam} Jam`;
         if (menit > 0) return `${menit} Menit`;
+        return "-";
     }
-    return ttr;
+
+    // Format desimal jam.menit dari TTR_CUSTOMER, misal "8.54" atau "8,54" -> "8 Jam 54 Menit"
+    const normalized = raw.replace(",", ".");
+    if (/^\d+(\.\d+)?$/.test(normalized)) {
+        const [jamStr, menitStr = ""] = normalized.split(".");
+        const jam = parseInt(jamStr, 10) || 0;
+        const menit = menitStr ? parseInt(menitStr.padEnd(2, "0").slice(0, 2), 10) : 0;
+
+        if (jam > 0 && menit > 0) return `${jam} Jam ${menit} Menit`;
+        if (jam > 0) return `${jam} Jam`;
+        if (menit > 0) return `${menit} Menit`;
+        return "-";
+    }
+
+    return raw;
 }
 
 // ================= UPDATE MATRIKS & KARTU STATISTIK =================
